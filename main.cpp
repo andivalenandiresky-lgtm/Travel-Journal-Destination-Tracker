@@ -1,148 +1,40 @@
+#include <iostream>
 #include "multilist.h"
-#include <cctype>
-#include <cstdlib>
 
-// ===================== VALIDASI INPUT =====================
-
-// membaca satu kata dari keyboard, program ditutup jika input habis
-string bacaToken() {
-    string s;
-    if (!(cin >> s)) {
-        cout << endl << "Input berakhir, program ditutup." << endl;
-        exit(0);
-    }
-    return s;
-}
-
-// true jika s berupa bilangan bulat (boleh diawali tanda minus, maksimal 9 digit)
-bool adalahInteger(string s) {
-    bool valid = true;
-    int mulai = 0;
-    if (s.size() == 0 || s.size() > 9) {
-        valid = false;
-    } else {
-        if (s[0] == '-') {
-            mulai = 1;
-        }
-        if (mulai == (int)s.size()) {
-            valid = false;
-        }
-        for (int i = mulai; i < (int)s.size() && valid; i++) {
-            if (!isdigit((unsigned char)s[i])) {
-                valid = false;
-            }
+bool cekHuruf(string s) {
+    bool adaHuruf = false;
+    for (int i = 0; s[i] != '\0'; i++) {
+        if ((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= 'a' && s[i] <= 'z')) {
+            adaHuruf = true;
+        } else if (s[i] != '_') {
+            return false;
         }
     }
-    return valid;
+    return adaHuruf;
 }
 
-// true jika s berupa bilangan desimal, contoh: 4.5 atau 5
-bool adalahDesimal(string s) {
-    bool valid = true;
-    int mulai = 0;
-    int titik = 0;
-    int digit = 0;
-    if (s.size() == 0 || s.size() > 8) {
-        valid = false;
-    } else {
-        if (s[0] == '-') {
-            mulai = 1;
-        }
-        for (int i = mulai; i < (int)s.size() && valid; i++) {
-            if (s[i] == '.') {
-                titik++;
-                if (titik > 1) {
-                    valid = false;
-                }
-            } else if (isdigit((unsigned char)s[i])) {
-                digit++;
-            } else {
-                valid = false;
-            }
-        }
-        if (digit == 0) {
-            valid = false;
+bool cekAngka(string s) {
+    if (s == "") {
+        return false;
+    }
+    for (int i = 0; s[i] != '\0'; i++) {
+        if (s[i] < '0' || s[i] > '9') {
+            return false;
         }
     }
-    return valid;
+    return true;
 }
 
-// true jika s memuat minimal satu huruf (tidak boleh angka saja)
-bool adaHuruf(string s) {
-    bool ada = false;
-    for (int i = 0; i < (int)s.size(); i++) {
-        if (isalpha((unsigned char)s[i])) {
-            ada = true;
+int keAngka(string s) {
+    int hasil = 0;
+    for (int i = 0; s[i] != '\0'; i++) {
+        hasil = hasil * 10 + (s[i] - '0');
+        if (hasil > 2100) {
+            return hasil;
         }
     }
-    return ada;
+    return hasil;
 }
-
-// true jika s hanya berisi huruf dan underscore, minimal ada satu huruf
-bool hanyaHuruf(string s) {
-    bool valid = adaHuruf(s);
-    for (int i = 0; i < (int)s.size(); i++) {
-        if (!isalpha((unsigned char)s[i]) && s[i] != '_') {
-            valid = false;
-        }
-    }
-    return valid;
-}
-
-// membaca bilangan bulat, ulangi sampai input benar-benar angka
-int bacaInteger() {
-    string s;
-    bool valid = false;
-    while (!valid) {
-        s = bacaToken();
-        valid = adalahInteger(s);
-        if (!valid) {
-            cout << "Input harus berupa angka, ulangi: ";
-        }
-    }
-    return atoi(s.c_str());
-}
-
-// membaca bilangan desimal (koma otomatis dianggap titik)
-float bacaDesimal() {
-    string s;
-    bool valid = false;
-    while (!valid) {
-        s = bacaToken();
-        for (int i = 0; i < (int)s.size(); i++) {
-            if (s[i] == ',') {
-                s[i] = '.';
-            }
-        }
-        valid = adalahDesimal(s);
-        if (!valid) {
-            cout << "Input harus berupa angka, ulangi: ";
-        }
-    }
-    return (float)atof(s.c_str());
-}
-
-// membaca nama trip / nama tempat, tidak boleh angka saja
-string bacaNama() {
-    string s = bacaToken();
-    while (!adaHuruf(s)) {
-        cout << "Nama harus memuat huruf, tidak boleh angka saja, ulangi: ";
-        s = bacaToken();
-    }
-    return s;
-}
-
-// membaca nama negara, hanya huruf dan underscore
-string bacaNegara() {
-    string s = bacaToken();
-    while (!hanyaHuruf(s)) {
-        cout << "Negara hanya boleh berisi huruf, ulangi: ";
-        s = bacaToken();
-    }
-    return s;
-}
-
-// ===================== PROGRAM UTAMA =====================
 
 int main() {
     listparent L;
@@ -176,21 +68,31 @@ int main() {
         cout << "Catatan: nama lebih dari satu kata pakai underscore (_)," << endl;
         cout << "         contoh: Bali_Trip, Tanah_Lot" << endl;
         cout << "Pilih menu: ";
-        pilih = bacaInteger();
+        cin >> pilih;
         cout << endl;
 
         if (pilih == 1) {
             infotypeparent info;
             cout << "Nama trip : ";
-            info.namaTrip = bacaNama();
-            cout << "Negara    : ";
-            info.negara = bacaNegara();
-            cout << "Tahun     : ";
-            info.tahun = bacaInteger();
-            while (info.tahun < 1900 || info.tahun > 2100) {
-                cout << "Tahun harus 1900 sampai 2100, ulangi: ";
-                info.tahun = bacaInteger();
+            cin >> info.namaTrip;
+            while (!cekHuruf(info.namaTrip)) {
+                cout << "Nama trip harus berupa huruf (boleh pakai '_'), ulangi: ";
+                cin >> info.namaTrip;
             }
+            cout << "Negara    : ";
+            cin >> info.negara;
+            while (!cekHuruf(info.negara)) {
+                cout << "Negara harus berupa huruf (boleh pakai '_'), ulangi: ";
+                cin >> info.negara;
+            }
+            string inputTahun;
+            cout << "Tahun     : ";
+            cin >> inputTahun;
+            while (!cekAngka(inputTahun) || keAngka(inputTahun) < 1900 || keAngka(inputTahun) > 2100) {
+                cout << "Tahun harus berupa angka 1900 sampai 2100, ulangi: ";
+                cin >> inputTahun;
+            }
+            info.tahun = keAngka(inputTahun);
             if (insertParent(L, createParent(info))) {
                 cout << "Perjalanan berhasil ditambahkan." << endl;
             } else {
@@ -201,10 +103,11 @@ int main() {
             string nama;
             address_parent hapus;
             cout << "Nama trip yang dihapus: ";
-            nama = bacaToken();
+            cin >> nama;
             if (deleteParent(L, nama, hapus)) {
                 cout << "Perjalanan " << hapus->info.namaTrip
-                     << " beserta destinasinya berhasil dikeluarkan dari list." << endl;
+                     << " beserta destinasinya berhasil dihapus dari list." << endl;
+                dealokasiParent(hapus);
             } else if (ListEmpty(L)) {
                 cout << "Data masih kosong." << endl;
             } else {
@@ -214,7 +117,7 @@ int main() {
         } else if (pilih == 3) {
             string nama;
             cout << "Nama trip yang dicari: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P != nullptr) {
                 cout << "Ditemukan: " << P->info.namaTrip << " | "
@@ -229,25 +132,25 @@ int main() {
         } else if (pilih == 5) {
             string nama;
             cout << "Nama trip tujuan: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P == nullptr) {
                 cout << "Trip tidak ditemukan." << endl;
             } else {
                 infotypechild info;
                 cout << "Nama tempat  : ";
-                info.namaTempat = bacaNama();
+                cin >> info.namaTempat;
                 cout << "Rating (1-5) : ";
-                info.rating = bacaDesimal();
+                cin >> info.rating;
                 while (info.rating < 1 || info.rating > 5) {
                     cout << "Rating harus 1 sampai 5, ulangi: ";
-                    info.rating = bacaDesimal();
+                    cin >> info.rating;
                 }
                 cout << "Biaya (Rp)   : ";
-                info.biaya = bacaInteger();
+                cin >> info.biaya;
                 while (info.biaya < 0) {
                     cout << "Biaya tidak boleh negatif, ulangi: ";
-                    info.biaya = bacaInteger();
+                    cin >> info.biaya;
                 }
                 if (insertChild(P, createChild(info))) {
                     cout << "Destinasi berhasil ditambahkan." << endl;
@@ -262,7 +165,7 @@ int main() {
         } else if (pilih == 6) {
             string nama;
             cout << "Nama trip: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P == nullptr) {
                 cout << "Trip tidak ditemukan." << endl;
@@ -272,10 +175,11 @@ int main() {
                 string tempat;
                 address_child hapus;
                 cout << "Nama tempat yang dihapus: ";
-                tempat = bacaToken();
+                cin >> tempat;
                 if (deleteChild(P, tempat, hapus)) {
                     cout << "Destinasi " << hapus->info.namaTempat
-                         << " berhasil dikeluarkan dari trip." << endl;
+                         << " berhasil dihapus dari trip." << endl;
+                    dealokasiChild(hapus);
                 } else {
                     cout << "Destinasi tidak ditemukan." << endl;
                 }
@@ -284,14 +188,14 @@ int main() {
         } else if (pilih == 7) {
             string nama;
             cout << "Nama trip: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P == nullptr) {
                 cout << "Trip tidak ditemukan." << endl;
             } else {
                 string tempat;
                 cout << "Nama tempat yang dicari: ";
-                tempat = bacaToken();
+                cin >> tempat;
                 address_child C = findChild(P, tempat);
                 if (C != nullptr) {
                     cout << "Ditemukan: " << C->info.namaTempat << " | rating "
@@ -307,14 +211,14 @@ int main() {
             } else {
                 string tempat;
                 cout << "Nama tempat yang dicari: ";
-                tempat = bacaToken();
+                cin >> tempat;
                 cariDestinasiDiSemuaTrip(L, tempat);
             }
 
         } else if (pilih == 9) {
             string nama;
             cout << "Nama trip: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P == nullptr) {
                 cout << "Trip tidak ditemukan." << endl;
@@ -325,14 +229,14 @@ int main() {
         } else if (pilih == 10) {
             string nama;
             cout << "Nama trip: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P == nullptr) {
                 cout << "Trip tidak ditemukan." << endl;
             } else {
                 string tempat;
                 cout << "Nama tempat yang diubah: ";
-                tempat = bacaToken();
+                cin >> tempat;
                 address_child C = findChild(P, tempat);
                 if (C == nullptr) {
                     cout << "Destinasi tidak ditemukan pada trip ini." << endl;
@@ -343,22 +247,22 @@ int main() {
                     cout << "1. Ubah rating" << endl;
                     cout << "2. Ubah biaya" << endl;
                     cout << "Pilih: ";
-                    ubah = bacaInteger();
+                    cin >> ubah;
                     if (ubah == 1) {
                         cout << "Rating baru (1-5): ";
-                        ratingBaru = bacaDesimal();
+                        cin >> ratingBaru;
                         while (ratingBaru < 1 || ratingBaru > 5) {
                             cout << "Rating harus 1 sampai 5, ulangi: ";
-                            ratingBaru = bacaDesimal();
+                            cin >> ratingBaru;
                         }
                         updateChild(P, tempat, ratingBaru, biayaBaru);
                         cout << "Data destinasi berhasil diubah." << endl;
                     } else if (ubah == 2) {
                         cout << "Biaya baru (Rp): ";
-                        biayaBaru = bacaInteger();
+                        cin >> biayaBaru;
                         while (biayaBaru < 0) {
                             cout << "Biaya tidak boleh negatif, ulangi: ";
-                            biayaBaru = bacaInteger();
+                            cin >> biayaBaru;
                         }
                         updateChild(P, tempat, ratingBaru, biayaBaru);
                         cout << "Data destinasi berhasil diubah." << endl;
@@ -374,7 +278,7 @@ int main() {
         } else if (pilih == 12) {
             string nama;
             cout << "Nama trip: ";
-            nama = bacaToken();
+            cin >> nama;
             address_parent P = findParent(L, nama);
             if (P == nullptr) {
                 cout << "Trip tidak ditemukan." << endl;
